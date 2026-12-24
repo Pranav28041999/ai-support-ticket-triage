@@ -1,0 +1,17 @@
+              precision    recall  f1-score   support
+
+     ACCOUNT      0.850     0.850     0.850        20
+      CANCEL      1.000     0.350     0.519        20
+     CONTACT      1.000     0.600     0.750        20
+    DELIVERY      0.688     0.550     0.611        20
+    FEEDBACK      1.000     0.700     0.824        20
+     INVOICE      1.000     0.650     0.788        20
+       ORDER      0.905     0.950     0.927        20
+     PAYMENT      1.000     0.950     0.974        20
+      REFUND      1.000     0.400     0.571        20
+    SHIPPING      0.938     0.750     0.833        20
+SUBSCRIPTION      1.000     0.850     0.919        20
+
+   micro avg      0.933     0.691     0.794       220
+   macro avg      0.944     0.691     0.779       220
+weighted avg      0.944     0.691     0.779       220

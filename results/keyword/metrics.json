@@ -1,0 +1,18 @@
+{
+  "backend": "keyword",
+  "model": "keyword rules",
+  "tickets": 220,
+  "accuracy": 0.6909,
+  "macro_f1": 0.7787,
+  "errors": 0,
+  "unknown_category": 57,
+  "seconds_per_ticket_mean": 0.0,
+  "seconds_per_ticket_median": 0.0,
+  "seconds_per_ticket_p95": 0.0,
+  "assumed_manual_minutes_per_ticket": 1.5,
+  "manual_hours_for_sample": 5.5,
+  "automated_hours_for_sample": 0.0,
+  "urgency_counts": {
+    "medium": 220
+  }
+}
