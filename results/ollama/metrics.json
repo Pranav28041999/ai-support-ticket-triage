@@ -1,0 +1,20 @@
+{
+  "backend": "ollama",
+  "model": "llama3.2:3b",
+  "tickets": 220,
+  "accuracy": 0.7864,
+  "macro_f1": 0.7869,
+  "errors": 0,
+  "unknown_category": 0,
+  "seconds_per_ticket_mean": 4.88,
+  "seconds_per_ticket_median": 4.81,
+  "seconds_per_ticket_p95": 5.64,
+  "assumed_manual_minutes_per_ticket": 1.5,
+  "manual_hours_for_sample": 5.5,
+  "automated_hours_for_sample": 0.3,
+  "urgency_counts": {
+    "low": 181,
+    "medium": 31,
+    "high": 8
+  }
+}
