@@ -1,0 +1,108 @@
+{
+  "name": "AI Support Ticket Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "580e9d78-862f-486a-b373-2311761a7a82",
+      "name": "Incoming ticket",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7aece425-919b-4e91-86ef-a4eeb0975fcf"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'llama3.2:3b', stream: false, format: 'json', options: { temperature: 0 }, messages: [ { role: 'system', content: \"You are a customer-support triage assistant for an online shop.\\nFor each customer message, return ONLY a JSON object with these keys:\\n  \\\"category\\\":    exactly one of: ACCOUNT, CANCEL, CONTACT, DELIVERY, FEEDBACK, INVOICE, ORDER, PAYMENT, REFUND, SHIPPING, SUBSCRIPTION\\n  \\\"urgency\\\":     \\\"low\\\", \\\"medium\\\" or \\\"high\\\"\\n  \\\"summary\\\":     one short sentence describing the request\\n  \\\"draft_reply\\\": a polite 2-4 sentence reply the support agent can send\\n\\nCategory guide:\\n  ACCOUNT = creating, editing, deleting or recovering an account, passwords\\n  CANCEL = cancellation fees\\n  CONTACT = wanting to reach customer service or a human agent\\n  DELIVERY = delivery options and delivery periods\\n  FEEDBACK = complaints or reviews about the service\\n  INVOICE = getting or checking an invoice\\n  ORDER = placing, changing, cancelling or tracking an order\\n  PAYMENT = payment methods and payment problems\\n  REFUND = refund policy, getting a refund, tracking a refund\\n  SHIPPING = changing or setting up the shipping address\\n  SUBSCRIPTION = newsletter subscription\\n\\nUrgency guide:\\n  high   = money taken wrongly, account locked or hacked, very angry customer, legal threats\\n  medium = a problem with an order, delivery, payment or refund\\n  low    = general questions, information requests, feedback\\n\\nRules for draft_reply: do not invent order numbers, prices, dates or policies.\\nIf details are missing, ask the customer for them.\" }, { role: 'user', content: $json.body.text } ] }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "a09f6eb3-3ade-49c1-a7ec-2eccc15607f0",
+      "name": "Classify with LLM (Ollama)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the LLM answer and decide what happens next.\nconst ticket = $('Incoming ticket').first().json.body;\nconst allowed = ['ACCOUNT','CANCEL','CONTACT','DELIVERY','FEEDBACK','INVOICE','ORDER','PAYMENT','REFUND','SHIPPING','SUBSCRIPTION'];\n\nlet parsed = {};\ntry {\n  parsed = JSON.parse($input.first().json.message.content);\n} catch (e) {\n  parsed = {};\n}\n\nconst category = String(parsed.category || '').toUpperCase();\nconst urgency = String(parsed.urgency || '').toLowerCase();\nconst safeUrgency = ['low', 'medium', 'high'].includes(urgency) ? urgency : 'medium';\n\nreturn [{\n  json: {\n    ticket_text: ticket.text,\n    customer_email: ticket.email || null,\n    category: allowed.includes(category) ? category : 'UNKNOWN',\n    urgency: safeUrgency,\n    needs_human: safeUrgency === 'high' || !allowed.includes(category),\n    summary: parsed.summary || '',\n    draft_reply: parsed.draft_reply || '',\n    processed_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "3e9fc911-39c5-4754-8cf8-0eb976c3015d",
+      "name": "Parse and route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "54158fef-7ec4-420b-a818-393fbc6822dc",
+      "name": "Send result back",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Incoming ticket": {
+      "main": [
+        [
+          {
+            "node": "Classify with LLM (Ollama)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify with LLM (Ollama)": {
+      "main": [
+        [
+          {
+            "node": "Parse and route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse and route": {
+      "main": [
+        [
+          {
+            "node": "Send result back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
